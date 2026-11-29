@@ -22,18 +22,15 @@ class UniversalAccessibilityService : AccessibilityService() {
     fun scanScreenAndAnswer(onResult: (String) -> Unit) {
         val root = getTargetRootNode()
         if (root == null) {
-            onResult("GAGAL: Target layar tidak ditemukan. Cek izin Aksesibilitas.")
+            onResult("GAGAL: Target tidak ditemukan.")
             return
         }
 
-        val foundOptions = mutableListOf<String>()
-        findOptionsDeep(root, foundOptions)
-
-        if (foundOptions.isEmpty()) {
-            onResult("AI BUTA: WebView mengunci teks. (Teks tidak terbaca)")
+        val clicked = executeClick(root)
+        if (clicked) {
+            onResult("SUKSES: Jawaban dipilih.")
         } else {
-            onResult("AI SUKSES: Menemukan opsi -> ${foundOptions.joinToString(", ")}")
-            clickFirstOption(root)
+            onResult("GAGAL: Opsi A/B/C/D tidak ketemu.")
         }
     }
 
@@ -46,27 +43,24 @@ class UniversalAccessibilityService : AccessibilityService() {
             while (isAutoLoopRunning && count < 30) {
                 val root = getTargetRootNode()
                 if (root != null) {
-                    val clicked = clickFirstOption(root)
+                    val clicked = executeClick(root)
                     if (clicked) {
                         count++
-                        onUpdate("Menjawab soal ke-$count...", count)
+                        onUpdate("Auto: Soal $count", count)
                         Thread.sleep(currentSpeedMs)
-                        
-                        // Klik Lanjutkan setelah jawab
                         clickNextButton(root)
-                        Thread.sleep(1000) // Jeda load halaman berikutnya
+                        Thread.sleep(1000)
                     } else {
-                        onUpdate("Opsi tidak ditemukan. Coba klik Next...", count)
+                        onUpdate("Mencari soal...", count)
                         clickNextButton(root)
                         Thread.sleep(1000)
                     }
                 } else {
-                    onUpdate("Layar target hilang...", count)
                     Thread.sleep(1000)
                 }
             }
             isAutoLoopRunning = false
-            onUpdate("Auto selesai / berhenti.", count)
+            onUpdate("Auto selesai.", count)
         }
     }
 
@@ -80,71 +74,46 @@ class UniversalAccessibilityService : AccessibilityService() {
             for (window in windows) {
                 if (window.type == AccessibilityWindowInfo.TYPE_APPLICATION) {
                     val root = window.root
-                    if (root != null && root.packageName != packageName) {
-                        return root
-                    }
+                    if (root != null && root.packageName != packageName) return root
                 }
             }
         }
         return rootInActiveWindow
     }
 
-    // Deep scan buat nembus WebView (ngecek text & contentDescription)
-    private fun findOptionsDeep(node: AccessibilityNodeInfo?, options: MutableList<String>) {
-        if (node == null) return
+    // Logika klik langsung tanpa ngejelasin
+    private fun executeClick(node: AccessibilityNodeInfo?): Boolean {
+        if (node == null) return false
         
-        val text = node.text?.toString()?.trim() ?: ""
-        val desc = node.contentDescription?.toString()?.trim() ?: ""
+        val text = node.text?.toString()?.trim()?.lowercase() ?: ""
         
-        val regex = Regex("^[A-Ea-e][\\.\\)]?\\s*.*$")
-        if (node.isClickable) {
-            if (regex.matches(text) || regex.matches(desc) || 
-                node.className.contains("Radio") || node.className.contains("Check")) {
-                options.add(text.ifEmpty { desc })
-            }
-        }
-        
-        for (i in 0 until node.childCount) {
-            findOptionsDeep(node.getChild(i), options)
-        }
-    }
+        // Cek apakah teks diawali dengan "a.", "b.", "c.", "d.", "e." atau cuma "a", "b", dll
+        val isOption = text.startsWith("a.") || text.startsWith("b.") || text.startsWith("c.") || text.startsWith("d.") || text.startsWith("e.") ||
+                       text == "a" || text == "b" || text == "c" || text == "d" || text == "e"
 
-    private fun clickFirstOption(root: AccessibilityNodeInfo): Boolean {
-        // Prioritas 1: Cari text A-E via findAccessibilityNodeInfosByText
-        val options = listOf("A", "B", "C", "D", "E")
-        for (opt in options) {
-            val nodes = root.findAccessibilityNodeInfosByText(opt)
-            for (node in nodes) {
-                var parent = node.parent
-                while (parent != null) {
-                    if (parent.isClickable) {
-                        parent.performAction(AccessibilityNodeInfo.ACTION_CLICK)
-                        return true
-                    }
-                    parent = parent.parent
-                }
-            }
-        }
-
-        // Prioritas 2: Traverse manual kalau findAccessibility gagal (WebView)
-        val radioNodes = mutableListOf<AccessibilityNodeInfo>()
-        findClickableRadios(root, radioNodes)
-        if (radioNodes.isNotEmpty()) {
-            radioNodes[0].performAction(AccessibilityNodeInfo.ACTION_CLICK)
+        if (isOption && node.isClickable) {
+            node.performAction(AccessibilityNodeInfo.ACTION_CLICK)
             return true
         }
 
-        return false
-    }
+        // Kalau teksnya opsi tapi nggak clickable, cari parent-nya yang clickable
+        if (isOption && !node.isClickable) {
+            var parent = node.parent
+            while (parent != null) {
+                if (parent.isClickable) {
+                    parent.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                    return true
+                }
+                parent = parent.parent
+            }
+        }
 
-    private fun findClickableRadios(node: AccessibilityNodeInfo?, list: MutableList<AccessibilityNodeInfo>) {
-        if (node == null) return
-        if (node.isClickable && (node.className.contains("Radio") || node.className.contains("Check"))) {
-            list.add(node)
-        }
+        // Scan ke bawah (children)
         for (i in 0 until node.childCount) {
-            findClickableRadios(node.getChild(i), list)
+            if (executeClick(node.getChild(i))) return true
         }
+        
+        return false
     }
 
     private fun clickNextButton(root: AccessibilityNodeInfo) {
