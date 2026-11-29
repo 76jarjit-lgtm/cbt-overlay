@@ -32,7 +32,7 @@ class UniversalAccessibilityService : AccessibilityService() {
 
         val clicked = executeRandomClick(root)
         if (clicked) {
-            onResult("SUKSES: Jawaban dipilih.")
+            onResult("SUKSES: Ketukan fisik berhasil.")
         } else {
             onResult("GAGAL: Opsi A/B/C/D tidak ketemu.")
         }
@@ -50,18 +50,13 @@ class UniversalAccessibilityService : AccessibilityService() {
                     val clicked = executeRandomClick(root)
                     if (clicked) {
                         count++
-                        onUpdate("Auto: Soal $count terjawab", count)
+                        onUpdate("Auto: Soal $count", count)
                         
-                        // KUNCI UTAMA: Jeda 1.5 detik biar WebView nyeleksi jawaban dulu
                         Thread.sleep(1500) 
-                        
-                        // Baru klik Next
                         clickNextButton(root)
-                        
-                        // Jeda load soal baru
                         Thread.sleep(1500) 
                     } else {
-                        onUpdate("Mencari opsi jawaban...", count)
+                        onUpdate("Mencari opsi...", count)
                         Thread.sleep(1000)
                     }
                 } else {
@@ -69,7 +64,7 @@ class UniversalAccessibilityService : AccessibilityService() {
                 }
             }
             isAutoLoopRunning = false
-            onUpdate("Auto selesai/dihentikan.", count)
+            onUpdate("Auto selesai.", count)
         }
     }
 
@@ -90,7 +85,6 @@ class UniversalAccessibilityService : AccessibilityService() {
         return rootInActiveWindow
     }
 
-    // Eksekusi Ketukan Fisik
     private fun executeRandomClick(node: AccessibilityNodeInfo?): Boolean {
         val listOptions = mutableListOf<AccessibilityNodeInfo>()
         findOptionsDeep(node, listOptions)
@@ -101,7 +95,6 @@ class UniversalAccessibilityService : AccessibilityService() {
             randomNode.getBoundsInScreen(rect)
             
             if (rect.width() > 0 && rect.height() > 0) {
-                // Ketuk bagian tengah dari kotak opsi
                 performPhysicalTap(rect.centerX().toFloat(), rect.centerY().toFloat())
                 return true
             }
@@ -113,18 +106,16 @@ class UniversalAccessibilityService : AccessibilityService() {
         if (node == null) return
         
         val text = node.text?.toString()?.trim()?.lowercase() ?: ""
-        
-        // Deteksi teks A, B, C, D
         val isOption = text.matches(Regex("^[a-e][\\.\\)]?.*$")) || text == "a" || text == "b" || text == "c" || text == "d" || text == "e"
         
         if (isOption) {
-            // Cari parent (kotak card) yang paling luas dan clickable
-            var targetNode = node
+            // FIX ERROR: targetNode dibikin non-null dari awal (AccessibilityNodeInfo)
+            var targetNode: AccessibilityNodeInfo = node 
             var parent = node.parent
             while (parent != null) {
                 if (parent.isClickable) {
                     targetNode = parent
-                    break // Ambil parent clickable pertama
+                    break
                 }
                 parent = parent.parent
             }
@@ -134,11 +125,17 @@ class UniversalAccessibilityService : AccessibilityService() {
         }
         
         for (i in 0 until node.childCount) {
-            findOptionsDeep(node.getChild(i), list)
+            findDeepHelper(node.getChild(i), list)
         }
     }
 
-    // KUNCI KEDUA: Durasi ketukan ditambah jadi 150ms (bukan 50ms)
+    // Helper function biar aman dari error nullability pas recursive
+    private fun findDeepHelper(childNode: AccessibilityNodeInfo?, list: MutableList<AccessibilityNodeInfo>) {
+        if (childNode != null) {
+            findOptionsDeep(childNode, list)
+        }
+    }
+
     private fun performPhysicalTap(x: Float, y: Float) {
         val path = Path()
         path.moveTo(x, y)
