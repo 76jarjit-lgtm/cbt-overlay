@@ -4,63 +4,75 @@ import android.accessibilityservice.AccessibilityService
 import android.util.Log
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityWindowInfo
 import android.widget.Toast
+import kotlin.concurrent.thread
 
 class UniversalAccessibilityService : AccessibilityService() {
+
+    private var isAutoLoopRunning = false
+    var currentSpeedMs = 300L
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
-        Log.d("CBT_AI", "Accessibility Service Connected")
         Toast.makeText(this, "AI Engine Aktif", Toast.LENGTH_SHORT).show()
     }
 
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        // Logic auto-scan background bisa ditaruh di sini
-    }
-
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
     override fun onInterrupt() {}
 
-    fun scanScreenAndAnswer() {
-        val rootNode = rootInActiveWindow
-        if (rootNode == null) {
-            Toast.makeText(this, "Gagal baca layar", Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        val allText = mutableListOf<String>()
-        extractText(rootNode, allText)
-
-        var isQuestionFound = false
-        for (text in allText) {
-            if (text.contains("Soal", ignoreCase = true) || text.contains("Pertanyaan", ignoreCase = true)) {
-                isQuestionFound = true
-                break
+    // Fungsi ambil layar yang bener (bukan overlay kita)
+    private fun getTargetRootNode(): AccessibilityNodeInfo? {
+        val windows = windows
+        if (windows != null) {
+            for (window in windows) {
+                if (window.type == AccessibilityWindowInfo.TYPE_APPLICATION) {
+                    val root = window.root
+                    if (root != null && root.packageName != packageName) {
+                        return root
+                    }
+                }
             }
         }
-
-        if (isQuestionFound) {
-            Toast.makeText(this, "Soal Terdeteksi! Mencari Opsi Jawaban...", Toast.LENGTH_SHORT).show()
-            autoSelectOption(rootNode)
-        } else {
-            Toast.makeText(this, "Teks soal tidak dikenali", Toast.LENGTH_SHORT).show()
-        }
+        return rootInActiveWindow
     }
 
-    private fun extractText(node: AccessibilityNodeInfo?, textList: MutableList<String>) {
-        if (node == null) return
-        if (node.text != null) textList.add(node.text.toString())
-        if (node.contentDescription != null) textList.add(node.contentDescription.toString())
+    fun scanScreenAndAnswer() {
+        val root = getTargetRootNode()
+        if (root == null) {
+            Toast.makeText(this, "Target layar tidak ditemukan. Buka aplikasi ujian dulu.", Toast.LENGTH_LONG).show()
+            return
+        }
+        executeClick(root)
+    }
+
+    fun startAutoAnswerLoop() {
+        if (isAutoLoopRunning) return
+        isAutoLoopRunning = true
         
-        for (i in 0 until node.childCount) {
-            extractText(node.getChild(i), textList)
+        thread {
+            while (isAutoLoopRunning) {
+                val root = getTargetRootNode()
+                if (root != null) {
+                    val success = executeClick(root)
+                    if (!success) {
+                        // Kalau option gak ketemu, coba klik "Lanjutkan" atau tombol Next
+                        clickNextButton(root)
+                    }
+                }
+                Thread.sleep(currentSpeedMs)
+            }
         }
     }
 
-    private fun autoSelectOption(root: AccessibilityNodeInfo) {
-        // Scan opsi A sampai E, klik yang pertama ketemu
+    fun stopAutoAnswerLoop() {
+        isAutoLoopRunning = false
+    }
+
+    private fun executeClick(root: AccessibilityNodeInfo): Boolean {
+        // Cari opsi A, B, C, D, E yang clickable
         val options = listOf("A", "B", "C", "D", "E")
-        
         for (opt in options) {
             val nodes = root.findAccessibilityNodeInfosByText(opt)
             for (node in nodes) {
@@ -68,14 +80,32 @@ class UniversalAccessibilityService : AccessibilityService() {
                 while (clickableParent != null) {
                     if (clickableParent.isClickable) {
                         clickableParent.performAction(AccessibilityNodeInfo.ACTION_CLICK)
-                        Toast.makeText(this, "Opsi $opt berhasil dipilih!", Toast.LENGTH_SHORT).show()
+                        Log.d("CBT_AI", "Memilih opsi: $opt")
+                        return true
+                    }
+                    clickableParent = clickableParent.parent
+                }
+            }
+        }
+        return false
+    }
+
+    private fun clickNextButton(root: AccessibilityNodeInfo) {
+        val nextKeywords = listOf("Lanjutkan", "Next", "Berikutnya", "Selanjutnya")
+        for (keyword in nextKeywords) {
+            val nodes = root.findAccessibilityNodeInfosByText(keyword)
+            for (node in nodes) {
+                var clickableParent = node.parent
+                while (clickableParent != null) {
+                    if (clickableParent.isClickable) {
+                        clickableParent.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                        Log.d("CBT_AI", "Klik tombol: $keyword")
                         return
                     }
                     clickableParent = clickableParent.parent
                 }
             }
         }
-        Toast.makeText(this, "Tombol opsi tidak ditemukan", Toast.LENGTH_SHORT).show()
     }
 
     companion object {
