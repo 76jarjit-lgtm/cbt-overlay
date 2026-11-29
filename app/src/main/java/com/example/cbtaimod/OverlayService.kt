@@ -26,6 +26,7 @@ class OverlayService : Service() {
     private lateinit var params: WindowManager.LayoutParams
     private lateinit var bubbleParams: WindowManager.LayoutParams
     private var isHidden = false
+    private var isRunningAuto = false
 
     override fun onCreate() {
         super.onCreate()
@@ -39,29 +40,24 @@ class OverlayService : Service() {
 
     private fun initMainOverlay() {
         mainOverlayView = LayoutInflater.from(this).inflate(R.layout.overlay_layout, null)
-
         params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-            else
-                WindowManager.LayoutParams.TYPE_PHONE,
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT
         )
-
         params.gravity = Gravity.TOP or Gravity.START
         params.x = 100
         params.y = 100
 
+        // Drag Logic
         val headerView = mainOverlayView.findViewById<View>(R.id.headerDragArea)
         headerView.setOnTouchListener(object : View.OnTouchListener {
             private var initialX = 0
             private var initialY = 0
             private var initialTouchX = 0f
             private var initialTouchY = 0f
-
             override fun onTouch(v: View?, event: MotionEvent?): Boolean {
                 when (event?.action) {
                     MotionEvent.ACTION_DOWN -> {
@@ -82,26 +78,62 @@ class OverlayService : Service() {
             }
         })
 
-        mainOverlayView.findViewById<View>(R.id.btnHide).setOnClickListener {
-            hideMainOverlay()
-        }
+        // Tombol Close & Hide
+        mainOverlayView.findViewById<View>(R.id.btnHide).setOnClickListener { hideMainOverlay() }
+        mainOverlayView.findViewById<View>(R.id.btnClose).setOnClickListener { stopSelf() }
 
-        mainOverlayView.findViewById<View>(R.id.btnClose).setOnClickListener {
-            stopSelf()
-        }
-
-        // TAMBAHAN: Tombol PILIH nyambung ke Accessibility Service
+        // Tombol PILIH (Single Scan)
         mainOverlayView.findViewById<Button>(R.id.btnPilih).setOnClickListener {
             UniversalAccessibilityService.instance?.scanScreenAndAnswer()
         }
 
+        // Tombol Kecepatan
+        val btn03 = mainOverlayView.findViewById<Button>(R.id.btnSpeed03)
+        val btn1 = mainOverlayView.findViewById<Button>(R.id.btnSpeed1)
+        val btn2 = mainOverlayView.findViewById<Button>(R.id.btnSpeed2)
+
+        btn03.setOnClickListener {
+            UniversalAccessibilityService.instance?.currentSpeedMs = 300L
+            btn03.setBackgroundColor(0xFF00C2FF.toInt())
+            btn1.setBackgroundColor(0xFF4A5A73.toInt())
+            btn2.setBackgroundColor(0xFF4A5A73.toInt())
+        }
+        btn1.setOnClickListener {
+            UniversalAccessibilityService.instance?.currentSpeedMs = 1000L
+            btn03.setBackgroundColor(0xFF4A5A73.toInt())
+            btn1.setBackgroundColor(0xFF00C2FF.toInt())
+            btn2.setBackgroundColor(0xFF4A5A73.toInt())
+        }
+        btn2.setOnClickListener {
+            UniversalAccessibilityService.instance?.currentSpeedMs = 2000L
+            btn03.setBackgroundColor(0xFF4A5A73.toInt())
+            btn1.setBackgroundColor(0xFF4A5A73.toInt())
+            btn2.setBackgroundColor(0xFF00C2FF.toInt())
+        }
+
+        // Tombol MULAI (Auto Loop)
+        val btnMulai = mainOverlayView.findViewById<Button>(R.id.btnMulai)
+        btnMulai.setOnClickListener {
+            if (!isRunningAuto) {
+                isRunningAuto = true
+                btnMulai.text = "STOP"
+                btnMulai.setBackgroundColor(0xFFFF5252.toInt())
+                UniversalAccessibilityService.instance?.startAutoAnswerLoop()
+            } else {
+                isRunningAuto = false
+                btnMulai.text = "MULAI"
+                btnMulai.setBackgroundColor(0xFF00C2FF.toInt())
+                UniversalAccessibilityService.instance?.stopAutoAnswerLoop()
+            }
+        }
+
+        // Transparansi
         val seekBar = mainOverlayView.findViewById<SeekBar>(R.id.seekBarOpacity)
         val tvPercent = mainOverlayView.findViewById<TextView>(R.id.tvPercent)
         seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 tvPercent.text = "$progress%"
-                val alpha = (progress / 100f) * 255
-                mainOverlayView.alpha = alpha / 255f
+                mainOverlayView.alpha = (progress / 100f)
             }
             override fun onStartTrackingTouch(seekBar: SeekBar?) {}
             override fun onStopTrackingTouch(seekBar: SeekBar?) {}
@@ -115,20 +147,14 @@ class OverlayService : Service() {
         bubbleParams = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-            else
-                WindowManager.LayoutParams.TYPE_PHONE,
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_PHONE,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT
         )
         bubbleParams.gravity = Gravity.TOP or Gravity.START
         bubbleParams.x = 50
         bubbleParams.y = 300
-
-        bubbleView.setOnClickListener {
-            showMainOverlay()
-        }
+        bubbleView.setOnClickListener { showMainOverlay() }
     }
 
     private fun hideMainOverlay() {
@@ -149,13 +175,8 @@ class OverlayService : Service() {
 
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                "overlay_channel",
-                "CBT AI MOD Service",
-                NotificationManager.IMPORTANCE_LOW
-            )
-            val manager = getSystemService(NotificationManager::class.java)
-            manager.createNotificationChannel(channel)
+            val channel = NotificationChannel("overlay_channel", "CBT AI MOD Service", NotificationManager.IMPORTANCE_LOW)
+            getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
     }
 
