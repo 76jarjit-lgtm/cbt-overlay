@@ -14,7 +14,6 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.Button
 import android.widget.ProgressBar
-import android.widget.SeekBar
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
 
@@ -55,7 +54,6 @@ class OverlayService : Service() {
         val tvProgress = mainOverlayView.findViewById<TextView>(R.id.tvProgress)
         val progressBar = mainOverlayView.findViewById<ProgressBar>(R.id.progressBar)
 
-        // Drag Logic
         val headerView = mainOverlayView.findViewById<View>(R.id.headerDragArea)
         headerView.setOnTouchListener(object : View.OnTouchListener {
             private var initialX = 0
@@ -82,23 +80,20 @@ class OverlayService : Service() {
             }
         })
 
-        mainOverlayView.findViewById<View>(R.id.btnHide).setOnClickListener { hideMainOverlay() }
         mainOverlayView.findViewById<View>(R.id.btnClose).setOnClickListener { stopSelf() }
 
-        // TOMBOL PILIH (1x Scan)
         mainOverlayView.findViewById<Button>(R.id.btnPilih).setOnClickListener {
             val service = UniversalAccessibilityService.instance
             if (service == null) {
-                tvLog.text = "ERROR: Izin Aksesibilitas belum ON!"
+                tvLog.text = "Error: Izin Aksesibilitas OFF!"
                 return@setOnClickListener
             }
-            tvLog.text = "Scanning layar..."
+            tvLog.text = "Memproses..."
             service.scanScreenAndAnswer { result ->
                 runOnUiThread { tvLog.text = result }
             }
         }
 
-        // TOMBOL KECEPATAN
         val btn03 = mainOverlayView.findViewById<Button>(R.id.btnSpeed03)
         val btn1 = mainOverlayView.findViewById<Button>(R.id.btnSpeed1)
         val btn2 = mainOverlayView.findViewById<Button>(R.id.btnSpeed2)
@@ -108,29 +103,25 @@ class OverlayService : Service() {
             btn03.setBackgroundColor(0xFF00C2FF.toInt())
             btn1.setBackgroundColor(0xFF4A5A73.toInt())
             btn2.setBackgroundColor(0xFF4A5A73.toInt())
-            tvLog.text = "Kecepatan: 0.3d (Cepat)"
         }
         btn1.setOnClickListener {
             UniversalAccessibilityService.instance?.currentSpeedMs = 1000L
             btn03.setBackgroundColor(0xFF4A5A73.toInt())
             btn1.setBackgroundColor(0xFF00C2FF.toInt())
             btn2.setBackgroundColor(0xFF4A5A73.toInt())
-            tvLog.text = "Kecepatan: 1d (Normal)"
         }
         btn2.setOnClickListener {
             UniversalAccessibilityService.instance?.currentSpeedMs = 2000L
             btn03.setBackgroundColor(0xFF4A5A73.toInt())
             btn1.setBackgroundColor(0xFF4A5A73.toInt())
             btn2.setBackgroundColor(0xFF00C2FF.toInt())
-            tvLog.text = "Kecepatan: 2d (Lambat)"
         }
 
-        // TOMBOL MULAI (Auto Loop)
         val btnMulai = mainOverlayView.findViewById<Button>(R.id.btnMulai)
         btnMulai.setOnClickListener {
             val service = UniversalAccessibilityService.instance
             if (service == null) {
-                tvLog.text = "ERROR: Izin Aksesibilitas belum ON!"
+                tvLog.text = "Error: Izin Aksesibilitas OFF!"
                 return@setOnClickListener
             }
 
@@ -162,17 +153,6 @@ class OverlayService : Service() {
             }
         }
 
-        val seekBar = mainOverlayView.findViewById<SeekBar>(R.id.seekBarOpacity)
-        val tvPercent = mainOverlayView.findViewById<TextView>(R.id.tvPercent)
-        seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                tvPercent.text = "$progress%"
-                mainOverlayView.alpha = (progress / 100f)
-            }
-            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
-            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
-        })
-
         windowManager.addView(mainOverlayView, params)
     }
 
@@ -192,19 +172,7 @@ class OverlayService : Service() {
         bubbleParams.gravity = Gravity.TOP or Gravity.START
         bubbleParams.x = 50
         bubbleParams.y = 300
-        bubbleView.setOnClickListener { showMainOverlay() }
-    }
-
-    private fun hideMainOverlay() {
-        if (!isHidden) {
-            windowManager.removeView(mainOverlayView)
-            windowManager.addView(bubbleView, bubbleParams)
-            isHidden = true
-        }
-    }
-
-    private fun showMainOverlay() {
-        if (isHidden) {
+        bubbleView.setOnClickListener { 
             windowManager.removeView(bubbleView)
             windowManager.addView(mainOverlayView, params)
             isHidden = false
@@ -221,7 +189,7 @@ class OverlayService : Service() {
     private fun buildNotification(): Notification {
         return NotificationCompat.Builder(this, "overlay_channel")
             .setContentTitle("CBT AI MOD Aktif")
-            .setContentText("Panel berjalan di latar belakang")
+            .setContentText("Panel berjalan")
             .setSmallIcon(android.R.drawable.ic_menu_info_details)
             .build()
     }
