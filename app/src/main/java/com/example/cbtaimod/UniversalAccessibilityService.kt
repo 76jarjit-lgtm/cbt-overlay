@@ -1,6 +1,9 @@
 package com.example.cbtaimod
 
 import android.accessibilityservice.AccessibilityService
+import android.accessibilityservice.GestureDescription
+import android.graphics.Path
+import android.graphics.Rect
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
@@ -29,7 +32,7 @@ class UniversalAccessibilityService : AccessibilityService() {
 
         val clicked = executeRandomClick(root)
         if (clicked) {
-            onResult("SUKSES: Jawaban berhasil dipilih.")
+            onResult("SUKSES: Ketukan fisik berhasil dikirim.")
         } else {
             onResult("GAGAL: Opsi A/B/C/D tidak ketemu.")
         }
@@ -48,11 +51,11 @@ class UniversalAccessibilityService : AccessibilityService() {
                     if (clicked) {
                         count++
                         onUpdate("Auto: Soal $count terjawab", count)
-                        Thread.sleep(currentSpeedMs)
                         
-                        // Coba klik Next/Lanjutkan
+                        // Tunggu jawaban ke-render dulu sebelum klik Next
+                        Thread.sleep(currentSpeedMs)
                         clickNextButton(root)
-                        Thread.sleep(800) // Jeda nunggu loading soal baru
+                        Thread.sleep(1500) // Jeda load halaman berikutnya
                     } else {
                         onUpdate("Mencari opsi jawaban...", count)
                         Thread.sleep(1000)
@@ -83,28 +86,20 @@ class UniversalAccessibilityService : AccessibilityService() {
         return rootInActiveWindow
     }
 
-    // NGACAK PILIHAN (Biar gak selalu A)
+    // Eksekusi Ketukan Fisik (Tap)
     private fun executeRandomClick(node: AccessibilityNodeInfo?): Boolean {
         val listOptions = mutableListOf<AccessibilityNodeInfo>()
         findOptionsDeep(node, listOptions)
 
         if (listOptions.isNotEmpty()) {
-            // Ambil salah satu secara acak dari list opsi yang ada
             val randomNode = listOptions[Random.nextInt(listOptions.size)]
+            val rect = Rect()
+            randomNode.getBoundsInScreen(rect)
             
-            // Klik parent-nya kalau dia nggak clickable
-            if (randomNode.isClickable) {
-                randomNode.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+            // Pastiin ukurannya masuk akal (bukan 0)
+            if (rect.width() > 0 && rect.height() > 0) {
+                performPhysicalTap(rect.centerX().toFloat(), rect.centerY().toFloat())
                 return true
-            } else {
-                var parent = randomNode.parent
-                while (parent != null) {
-                    if (parent.isClickable) {
-                        parent.performAction(AccessibilityNodeInfo.ACTION_CLICK)
-                        return true
-                    }
-                    parent = parent.parent
-                }
             }
         }
         return false
@@ -115,11 +110,11 @@ class UniversalAccessibilityService : AccessibilityService() {
         
         val text = node.text?.toString()?.trim()?.lowercase() ?: ""
         
-        // Cek apakah teks diawali A., B., C., D., E. atau persis A, B, C
+        // Regex nangkep "a.", "b.", "c.", "d.", "e." atau "a", "b", dll
         val isOption = text.matches(Regex("^[a-e][\\.\\)]?.*$")) || text == "a" || text == "b" || text == "c" || text == "d" || text == "e"
         
         if (isOption) {
-            // Cek apakah node ini clickable ATAU punya parent clickable
+            // Cek apakah node ini atau parent-nya bisa diklik
             var current: AccessibilityNodeInfo? = node
             var isClickable = false
             while (current != null) {
@@ -129,7 +124,8 @@ class UniversalAccessibilityService : AccessibilityService() {
                 }
                 current = current.parent
             }
-            if (isClickable && !list.contains(node)) {
+            // Kalo nggak clickable pun, asal posisinya di layar, kita tetep tap koordinatnya
+            if (!list.contains(node)) {
                 list.add(node)
             }
         }
@@ -139,18 +135,26 @@ class UniversalAccessibilityService : AccessibilityService() {
         }
     }
 
+    // INI KUNCINYA: Nembak layar pake koordinat X Y, bukan ACTION_CLICK
+    private fun performPhysicalTap(x: Float, y: Float) {
+        val path = Path()
+        path.moveTo(x, y)
+        val gestureBuilder = GestureDescription.Builder()
+        // Stroke duration 50ms (ketukan cepat)
+        gestureBuilder.addStroke(GestureDescription.StrokeDescription(path, 0, 50))
+        dispatchGesture(gestureBuilder.build(), null, null)
+    }
+
     private fun clickNextButton(root: AccessibilityNodeInfo) {
         val keywords = listOf("Lanjutkan", "Next", "Berikutnya", "Selanjutnya")
         for (kw in keywords) {
             val nodes = root.findAccessibilityNodeInfosByText(kw)
             for (node in nodes) {
-                var parent = node.parent
-                while (parent != null) {
-                    if (parent.isClickable) {
-                        parent.performAction(AccessibilityNodeInfo.ACTION_CLICK)
-                        return
-                    }
-                    parent = parent.parent
+                val rect = Rect()
+                node.getBoundsInScreen(rect)
+                if (rect.width() > 0 && rect.height() > 0) {
+                    performPhysicalTap(rect.centerX().toFloat(), rect.centerY().toFloat())
+                    return
                 }
             }
         }
