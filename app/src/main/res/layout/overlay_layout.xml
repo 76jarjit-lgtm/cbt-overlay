@@ -51,6 +51,7 @@
             android:textColor="#FFFFFF" />
             
         <Button
+            android:id="@+id/btnPilih"
             android:layout_width="wrap_content"
             android:layout_height="40dp"
             android:text="PILIH"
@@ -222,11 +223,13 @@
             android:textColor="#FFFFFF" />
     </LinearLayout>
 
+    <!-- FOOTER PAJARR -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="TikTok: @rafeelstur5  |  Official"
+        android:text="Pajarr"
         android:textColor="#8A99B5"
         android:textSize="12sp"
+        android:textStyle="bold"
         android:gravity="center" />
 </LinearLayout>
