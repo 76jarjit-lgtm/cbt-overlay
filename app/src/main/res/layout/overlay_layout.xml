@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="290dp"
+    android:layout_width="310dp"
     android:layout_height="wrap_content"
     android:orientation="vertical"
     android:background="@drawable/bg_panel"
-    android:padding="8dp">
+    android:padding="10dp">
 
     <LinearLayout
         android:id="@+id/headerDragArea"
@@ -18,7 +18,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="CBT AI MOD"
+            android:text="CBT AI MOD  BLUE PRO"
             android:textColor="#FFFFFF"
             android:textStyle="bold"
             android:textSize="14sp" />
@@ -35,13 +35,13 @@
     <TextView
         android:id="@+id/tvLog"
         android:layout_width="match_parent"
-        android:layout_height="35dp"
+        android:layout_height="45dp"
         android:background="#1E2A44"
-        android:padding="4dp"
-        android:text="Siap."
+        android:padding="6dp"
+        android:text="Radar siap..."
         android:textColor="#00FF00"
-        android:textSize="9sp"
-        android:layout_marginBottom="6dp" />
+        android:textSize="10sp"
+        android:layout_marginBottom="8dp" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -49,19 +49,19 @@
         android:orientation="horizontal"
         android:background="@drawable/bg_item"
         android:padding="8dp"
-        android:layout_marginBottom="6dp"
+        android:layout_marginBottom="8dp"
         android:gravity="center_vertical">
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Jawab Soal"
+            android:text="01  Jawab Soal Ini\nMode: Otomatis"
             android:textColor="#FFFFFF"
-            android:textSize="12sp"/>
+            android:textSize="12sp" />
         <Button
             android:id="@+id/btnPilih"
             android:layout_width="wrap_content"
-            android:layout_height="32dp"
+            android:layout_height="35dp"
             android:text="PILIH"
             android:textSize="11sp"
             android:backgroundTint="#00C2FF"
@@ -73,7 +73,8 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:background="@drawable/bg_item"
-        android:padding="8dp">
+        android:padding="8dp"
+        android:layout_marginBottom="8dp">
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -83,7 +84,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Auto (1-30)"
+                android:text="03  Auto Jawab (1-30)"
                 android:textColor="#FFFFFF"
                 android:textSize="12sp"/>
             <TextView
@@ -94,6 +95,7 @@
                 android:textColor="#00C2FF"
                 android:textSize="12sp"/>
         </LinearLayout>
+        
         <ProgressBar
             android:id="@+id/progressBar"
             style="?android:attr/progressBarStyleHorizontal"
@@ -101,48 +103,87 @@
             android:layout_height="wrap_content"
             android:progress="0"
             android:max="30"
-            android:layout_marginVertical="4dp" />
+            android:layout_marginVertical="6dp" />
+            
+        <!-- FIX UI: Pake weight biar sejajar rapi -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical">
+            
             <Button
                 android:id="@+id/btnSpeed03"
-                android:layout_width="wrap_content"
-                android:layout_height="28dp"
+                android:layout_width="0dp"
+                android:layout_height="35dp"
+                android:layout_weight="1"
                 android:text="0.3d"
                 android:textSize="10sp"
+                android:padding="0dp"
                 android:backgroundTint="#00C2FF"
                 android:textColor="#000000"
-                android:layout_marginEnd="2dp" />
+                android:layout_marginEnd="4dp" />
+                
             <Button
                 android:id="@+id/btnSpeed1"
-                android:layout_width="wrap_content"
-                android:layout_height="28dp"
+                android:layout_width="0dp"
+                android:layout_height="35dp"
+                android:layout_weight="1"
                 android:text="1d"
                 android:textSize="10sp"
+                android:padding="0dp"
                 android:backgroundTint="#4A5A73"
                 android:textColor="#FFFFFF"
-                android:layout_marginEnd="2dp" />
+                android:layout_marginEnd="4dp" />
+                
             <Button
                 android:id="@+id/btnSpeed2"
-                android:layout_width="wrap_content"
-                android:layout_height="28dp"
+                android:layout_width="0dp"
+                android:layout_height="35dp"
+                android:layout_weight="1"
                 android:text="2d"
                 android:textSize="10sp"
+                android:padding="0dp"
                 android:backgroundTint="#4A5A73"
                 android:textColor="#FFFFFF"
                 android:layout_marginEnd="8dp" />
+                
             <Button
                 android:id="@+id/btnMulai"
                 android:layout_width="0dp"
-                android:layout_height="28dp"
-                android:layout_weight="1"
+                android:layout_height="35dp"
+                android:layout_weight="1.5"
                 android:text="MULAI"
                 android:textSize="11sp"
+                android:padding="0dp"
                 android:backgroundTint="#00C2FF"
                 android:textColor="#000000" />
         </LinearLayout>
+    </LinearLayout>
+
+    <!-- FIX HIDE: Tombol Hide dibalikin -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+        
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Pajarr"
+            android:textColor="#8A99B5"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+            
+        <Button
+            android:id="@+id/btnHide"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:text="HIDE"
+            android:textSize="11sp"
+            android:backgroundTint="#4A5A73"
+            android:textColor="#FFFFFF" />
     </LinearLayout>
 </LinearLayout>
