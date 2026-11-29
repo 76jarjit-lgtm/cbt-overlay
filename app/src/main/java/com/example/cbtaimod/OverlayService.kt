@@ -13,6 +13,7 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
+import android.widget.Button
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
@@ -87,6 +88,11 @@ class OverlayService : Service() {
 
         mainOverlayView.findViewById<View>(R.id.btnClose).setOnClickListener {
             stopSelf()
+        }
+
+        // TAMBAHAN: Tombol PILIH nyambung ke Accessibility Service
+        mainOverlayView.findViewById<Button>(R.id.btnPilih).setOnClickListener {
+            UniversalAccessibilityService.instance?.scanScreenAndAnswer()
         }
 
         val seekBar = mainOverlayView.findViewById<SeekBar>(R.id.seekBarOpacity)
