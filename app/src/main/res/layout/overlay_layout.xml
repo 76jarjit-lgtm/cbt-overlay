@@ -14,7 +14,6 @@
         android:gravity="center_vertical"
         android:paddingBottom="12dp"
         android:background="#1C2833">
-
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -23,7 +22,6 @@
             android:textColor="#FFFFFF"
             android:textStyle="bold"
             android:textSize="16sp" />
-            
         <TextView
             android:id="@+id/btnClose"
             android:layout_width="wrap_content"
@@ -42,14 +40,12 @@
         android:padding="10dp"
         android:layout_marginBottom="8dp"
         android:gravity="center_vertical">
-        
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="01  Jawab Soal Ini\nSoal #1 • Kunci: B"
+            android:text="01  Jawab Soal Ini\nMode: Otomatis"
             android:textColor="#FFFFFF" />
-            
         <Button
             android:id="@+id/btnPilih"
             android:layout_width="wrap_content"
@@ -67,14 +63,12 @@
         android:padding="10dp"
         android:layout_marginBottom="8dp"
         android:gravity="center_vertical">
-        
         <TextView
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:text="02  Sorot Kunci Jawaban\nGlow biru-cyan + lencana ★"
             android:textColor="#FFFFFF" />
-            
         <Switch
             android:layout_width="wrap_content"
             android:layout_height="wrap_content" />
@@ -87,7 +81,6 @@
         android:background="@drawable/bg_item"
         android:padding="10dp"
         android:layout_marginBottom="8dp">
-        
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -100,33 +93,53 @@
                 android:text="03  Auto Jawab Semua (1-30)"
                 android:textColor="#FFFFFF" />
             <TextView
+                android:id="@+id/tvProgress"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="0/30"
                 android:textColor="#00C2FF" />
         </LinearLayout>
-        
         <ProgressBar
+            android:id="@+id/progressBar"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:progress="0"
             android:layout_marginVertical="8dp" />
-            
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical">
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="0.3d   1d   2d"
-                android:textColor="#FFFFFF" />
             <Button
+                android:id="@+id/btnSpeed03"
                 android:layout_width="wrap_content"
-                android:layout_height="40dp"
+                android:layout_height="36dp"
+                android:text="0.3d"
+                android:backgroundTint="#00C2FF"
+                android:textColor="#000000"
+                android:layout_marginEnd="4dp" />
+            <Button
+                android:id="@+id/btnSpeed1"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:text="1d"
+                android:backgroundTint="#4A5A73"
+                android:textColor="#FFFFFF"
+                android:layout_marginEnd="4dp" />
+            <Button
+                android:id="@+id/btnSpeed2"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:text="2d"
+                android:backgroundTint="#4A5A73"
+                android:textColor="#FFFFFF"
+                android:layout_marginEnd="16dp" />
+            <Button
+                android:id="@+id/btnMulai"
+                android:layout_width="0dp"
+                android:layout_height="36dp"
+                android:layout_weight="1"
                 android:text="MULAI"
                 android:backgroundTint="#00C2FF"
                 android:textColor="#000000" />
@@ -223,7 +236,6 @@
             android:textColor="#FFFFFF" />
     </LinearLayout>
 
-    <!-- FOOTER PAJARR -->
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
