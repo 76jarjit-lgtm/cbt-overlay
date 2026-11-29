@@ -54,6 +54,7 @@ class OverlayService : Service() {
         val tvProgress = mainOverlayView.findViewById<TextView>(R.id.tvProgress)
         val progressBar = mainOverlayView.findViewById<ProgressBar>(R.id.progressBar)
 
+        // Drag Logic
         val headerView = mainOverlayView.findViewById<View>(R.id.headerDragArea)
         headerView.setOnTouchListener(object : View.OnTouchListener {
             private var initialX = 0
@@ -80,20 +81,24 @@ class OverlayService : Service() {
             }
         })
 
+        // Tombol Hide & Close
+        mainOverlayView.findViewById<View>(R.id.btnHide).setOnClickListener { hideMainOverlay() }
         mainOverlayView.findViewById<View>(R.id.btnClose).setOnClickListener { stopSelf() }
 
+        // Tombol PILIH
         mainOverlayView.findViewById<Button>(R.id.btnPilih).setOnClickListener {
             val service = UniversalAccessibilityService.instance
             if (service == null) {
                 tvLog.text = "Error: Izin Aksesibilitas OFF!"
                 return@setOnClickListener
             }
-            tvLog.text = "Memproses..."
+            tvLog.text = "Scanning..."
             service.scanScreenAndAnswer { result ->
                 runOnUiThread { tvLog.text = result }
             }
         }
 
+        // Tombol Kecepatan
         val btn03 = mainOverlayView.findViewById<Button>(R.id.btnSpeed03)
         val btn1 = mainOverlayView.findViewById<Button>(R.id.btnSpeed1)
         val btn2 = mainOverlayView.findViewById<Button>(R.id.btnSpeed2)
@@ -117,6 +122,7 @@ class OverlayService : Service() {
             btn2.setBackgroundColor(0xFF00C2FF.toInt())
         }
 
+        // Tombol MULAI
         val btnMulai = mainOverlayView.findViewById<Button>(R.id.btnMulai)
         btnMulai.setOnClickListener {
             val service = UniversalAccessibilityService.instance
@@ -172,7 +178,19 @@ class OverlayService : Service() {
         bubbleParams.gravity = Gravity.TOP or Gravity.START
         bubbleParams.x = 50
         bubbleParams.y = 300
-        bubbleView.setOnClickListener { 
+        bubbleView.setOnClickListener { showMainOverlay() }
+    }
+
+    private fun hideMainOverlay() {
+        if (!isHidden) {
+            windowManager.removeView(mainOverlayView)
+            windowManager.addView(bubbleView, bubbleParams)
+            isHidden = true
+        }
+    }
+
+    private fun showMainOverlay() {
+        if (isHidden) {
             windowManager.removeView(bubbleView)
             windowManager.addView(mainOverlayView, params)
             isHidden = false
