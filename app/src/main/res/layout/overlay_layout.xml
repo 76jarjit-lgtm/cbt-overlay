@@ -32,6 +32,19 @@
             android:textStyle="bold" />
     </LinearLayout>
 
+    <!-- RADAR LOG MONITOR -->
+    <TextView
+        android:id="@+id/tvLog"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:background="#1E2A44"
+        android:padding="8dp"
+        android:text="Radar siap. Buka ujian, lalu tap PILIH."
+        android:textColor="#00FF00"
+        android:textSize="10sp"
+        android:scrollbars="vertical"
+        android:layout_marginBottom="8dp" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -53,25 +66,6 @@
             android:text="PILIH"
             android:backgroundTint="#00C2FF"
             android:textColor="#000000" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:background="@drawable/bg_item"
-        android:padding="10dp"
-        android:layout_marginBottom="8dp"
-        android:gravity="center_vertical">
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="02  Sorot Kunci Jawaban\nGlow biru-cyan + lencana ★"
-            android:textColor="#FFFFFF" />
-        <Switch
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
     </LinearLayout>
 
     <LinearLayout
@@ -105,6 +99,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:progress="0"
+            android:max="30"
             android:layout_marginVertical="8dp" />
         <LinearLayout
             android:layout_width="match_parent"
@@ -158,10 +153,21 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="04  Bypass Anti-Pindah Tab\nNonaktifkan deteksi &amp; reset 0/3"
+            android:text="06  Transparansi Panel"
             android:textColor="#FFFFFF" />
-        <Switch android:layout_width="wrap_content" android:layout_height="wrap_content" />
+        <TextView
+            android:id="@+id/tvPercent"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="100%"
+            android:textColor="#00C2FF" />
     </LinearLayout>
+    <SeekBar
+        android:id="@+id/seekBarOpacity"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:progress="100"
+        android:max="100" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -175,57 +181,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="05  Bekukan Waktu (Freeze)\nBERJALAN"
-            android:textColor="#FFFFFF" />
-        <Switch android:layout_width="wrap_content" android:layout_height="wrap_content" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:background="@drawable/bg_item"
-        android:padding="10dp"
-        android:layout_marginBottom="8dp">
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="06  Transparansi Panel"
-                android:textColor="#FFFFFF" />
-            <TextView
-                android:id="@+id/tvPercent"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="100%"
-                android:textColor="#00C2FF" />
-        </LinearLayout>
-        <SeekBar
-            android:id="@+id/seekBarOpacity"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:progress="100"
-            android:max="100" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:background="@drawable/bg_item"
-        android:padding="10dp"
-        android:layout_marginBottom="8dp"
-        android:gravity="center_vertical">
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="07  Sembunyikan Total (Hide)\nTap layar 3x / Alt+H untuk muncul"
+            android:text="07  Sembunyikan Total (Hide)"
             android:textColor="#FFFFFF" />
         <Button
             android:id="@+id/btnHide"
