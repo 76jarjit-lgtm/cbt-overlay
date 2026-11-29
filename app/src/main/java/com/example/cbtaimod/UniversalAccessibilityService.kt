@@ -32,7 +32,7 @@ class UniversalAccessibilityService : AccessibilityService() {
 
         val clicked = executeRandomClick(root)
         if (clicked) {
-            onResult("SUKSES: Ketukan fisik berhasil dikirim.")
+            onResult("SUKSES: Jawaban dipilih.")
         } else {
             onResult("GAGAL: Opsi A/B/C/D tidak ketemu.")
         }
@@ -52,10 +52,14 @@ class UniversalAccessibilityService : AccessibilityService() {
                         count++
                         onUpdate("Auto: Soal $count terjawab", count)
                         
-                        // Tunggu jawaban ke-render dulu sebelum klik Next
-                        Thread.sleep(currentSpeedMs)
+                        // KUNCI UTAMA: Jeda 1.5 detik biar WebView nyeleksi jawaban dulu
+                        Thread.sleep(1500) 
+                        
+                        // Baru klik Next
                         clickNextButton(root)
-                        Thread.sleep(1500) // Jeda load halaman berikutnya
+                        
+                        // Jeda load soal baru
+                        Thread.sleep(1500) 
                     } else {
                         onUpdate("Mencari opsi jawaban...", count)
                         Thread.sleep(1000)
@@ -86,7 +90,7 @@ class UniversalAccessibilityService : AccessibilityService() {
         return rootInActiveWindow
     }
 
-    // Eksekusi Ketukan Fisik (Tap)
+    // Eksekusi Ketukan Fisik
     private fun executeRandomClick(node: AccessibilityNodeInfo?): Boolean {
         val listOptions = mutableListOf<AccessibilityNodeInfo>()
         findOptionsDeep(node, listOptions)
@@ -96,8 +100,8 @@ class UniversalAccessibilityService : AccessibilityService() {
             val rect = Rect()
             randomNode.getBoundsInScreen(rect)
             
-            // Pastiin ukurannya masuk akal (bukan 0)
             if (rect.width() > 0 && rect.height() > 0) {
+                // Ketuk bagian tengah dari kotak opsi
                 performPhysicalTap(rect.centerX().toFloat(), rect.centerY().toFloat())
                 return true
             }
@@ -110,23 +114,22 @@ class UniversalAccessibilityService : AccessibilityService() {
         
         val text = node.text?.toString()?.trim()?.lowercase() ?: ""
         
-        // Regex nangkep "a.", "b.", "c.", "d.", "e." atau "a", "b", dll
+        // Deteksi teks A, B, C, D
         val isOption = text.matches(Regex("^[a-e][\\.\\)]?.*$")) || text == "a" || text == "b" || text == "c" || text == "d" || text == "e"
         
         if (isOption) {
-            // Cek apakah node ini atau parent-nya bisa diklik
-            var current: AccessibilityNodeInfo? = node
-            var isClickable = false
-            while (current != null) {
-                if (current.isClickable) {
-                    isClickable = true
-                    break
+            // Cari parent (kotak card) yang paling luas dan clickable
+            var targetNode = node
+            var parent = node.parent
+            while (parent != null) {
+                if (parent.isClickable) {
+                    targetNode = parent
+                    break // Ambil parent clickable pertama
                 }
-                current = current.parent
+                parent = parent.parent
             }
-            // Kalo nggak clickable pun, asal posisinya di layar, kita tetep tap koordinatnya
-            if (!list.contains(node)) {
-                list.add(node)
+            if (!list.contains(targetNode)) {
+                list.add(targetNode)
             }
         }
         
@@ -135,13 +138,12 @@ class UniversalAccessibilityService : AccessibilityService() {
         }
     }
 
-    // INI KUNCINYA: Nembak layar pake koordinat X Y, bukan ACTION_CLICK
+    // KUNCI KEDUA: Durasi ketukan ditambah jadi 150ms (bukan 50ms)
     private fun performPhysicalTap(x: Float, y: Float) {
         val path = Path()
         path.moveTo(x, y)
         val gestureBuilder = GestureDescription.Builder()
-        // Stroke duration 50ms (ketukan cepat)
-        gestureBuilder.addStroke(GestureDescription.StrokeDescription(path, 0, 50))
+        gestureBuilder.addStroke(GestureDescription.StrokeDescription(path, 0, 150))
         dispatchGesture(gestureBuilder.build(), null, null)
     }
 
